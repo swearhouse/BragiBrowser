@@ -193,11 +193,9 @@ export async function startPlayback(playlistId = null, selection = null) {
       } catch (error) {
         if (error.uncertain) {
           try {
-            const current = requireQueue(await api("/queue", { signal: controller.signal }));
-            $("queue-status").textContent = `Current server queue: ${current.name} (${current.videos.length} tracks). It may or may not be the requested queue.`;
+            requireQueue(await api("/queue", { signal: controller.signal }));
           } catch (checkError) {
             if (checkError.status === 401 || checkError.name === "AbortError") throw checkError;
-            $("queue-status").textContent = "Could not determine the current server queue.";
           }
           throw new ApiError("Queue creation outcome is uncertain. Check the queue status before retrying.");
         }
@@ -222,7 +220,6 @@ export async function startPlayback(playlistId = null, selection = null) {
       });
       if (startIndex < 0) throw new ApiError("The selected track is no longer in the playlist. Refresh and try again.");
     }
-    $("queue-status").textContent = `Server queue: ${queue.name} (${queue.videos.length} tracks${queue.shuffled ? ", shuffled" : ""}).`;
     state.lastQueue = queue;
     if (state.displayedIsQueue) showTracks(queue, true);
     else $("toggle-track-view").hidden = false;
@@ -371,7 +368,6 @@ export async function nextLocal(generation, signal, direction = 1) {
     state.localTitle = audio.title;
     state.localArtwork = trackArtwork(video);
     updatePlayer();
-    $("queue-status").textContent = `Local playback: ${audio.title} (${state.localIndex + 1} of ${state.localQueue.length}).`;
     state.localStarting = true;
     try {
       await resumeLoudness();

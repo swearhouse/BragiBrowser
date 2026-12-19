@@ -260,7 +260,7 @@ test("sign out clears playlists, queue, password, and media session", async ({cl
   await expect(client.el("status")).toContainText("Signed out");
   await expect(client.page.locator(".playlist-button")).toHaveCount(0);
   await expect(client.page.locator("#tracks li")).toHaveCount(0);
-  await expect(client.el("queue-status")).toHaveText("No playback started.");
+  await expect(client.el("queue-status")).toHaveCount(0);
   await expect(client.el("track-search")).toHaveValue("");
   await expect.poll(async () => client.page.evaluate(() => window.__harness.mediaSession.playbackState)).toBe("none");
   const media = await client.page.evaluate(() => ({

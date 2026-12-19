@@ -15,7 +15,7 @@ async function waitForIdle(client) {
 }
 
 async function waitForLocalPlayback(client) {
-  await expect(client.el("queue-status")).toContainText("Local playback:");
+  await expect.poll(() => client.control("localPaused")).toBe(false);
   await waitForIdle(client);
 }
 
@@ -135,7 +135,7 @@ test("local FIFO queue preserves order and starts the selected duplicate by occu
   await expect(client.page.locator("#tracks li:visible")).toHaveCount(2);
   const before = await resolveCount(client, ONE);
   await client.page.locator("#tracks li:visible .track-button").nth(1).click();
-  await expect(client.el("queue-status")).toContainText("(3 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(2);
   await waitForIdle(client);
   expect(await resolveCount(client, ONE)).toBe(before + 1);
   expect((await client.state()).localQueue.map(video => video.name)).toEqual(["One", "Bad", "One"]);
@@ -163,7 +163,7 @@ test("an in-flight prefetch is reused when the next local track starts", async (
   await expect(client.el("play-selected")).toBeDisabled();
   await client.controls({deferredPrefetchUrl: null});
   await client.release("finishPrefetch");
-  await expect(client.el("queue-status")).toContainText("(2 of 5)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(1);
   await waitForIdle(client);
   expect(await resolveCount(client, ONE)).toBe(afterPrefetch);
   await queueSong(client, 2);
@@ -229,7 +229,7 @@ test("an expired prefetched stream is resolved again after an audio error", asyn
   await expect.poll(() => client.page.evaluate(() => window.__expiredHandled === true)).toBe(true);
   await client.release("finishFailedPlay");
   await expect(client.el("activity")).toContainText("resolving it again");
-  await expect(client.el("queue-status")).toContainText("(2 of 2)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(1);
   await waitForIdle(client);
   expect(await resolveCount(client, ONE)).toBe(beforeRetry + 1);
 });
@@ -919,7 +919,7 @@ test("queuing a song from the track menu follows earlier selections", async ({cl
   expect((await client.state()).localQueue.map(video => video.name)).toEqual(["One", "One", "Bad", "Bad", "One"]);
   await clickById(client, "next");
   await waitForLocalPlayback(client);
-  await expect(client.el("queue-status")).toContainText("(2 of 5)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(1);
   await queueSong(client, 2);
   expect((await client.state()).localQueue.map(video => video.name)).toEqual(["One", "One", "Bad", "One", "Bad", "One"]);
   await expect(client.el("status")).toContainText("Queued “One”");
@@ -931,7 +931,7 @@ test("uncertain queue creation reconciles with a GET request", async ({client}) 
   await client.controls({mode: "uncertain"});
   await client.el("play-selected").click();
   await expect(client.el("status")).toContainText("outcome is uncertain");
-  await expect(client.el("queue-status")).toContainText("may or may not");
+  await expect(client.el("queue-status")).toHaveCount(0);
   expect(await client.page.evaluate(() => window.__harness.requests.some(request =>
     request.path.endsWith("/queue") && request.method === "GET"))).toBe(true);
   await waitForIdle(client);
@@ -959,7 +959,7 @@ test("selecting a queue track does not replace the queue", async ({client}) => {
   const before = await client.page.evaluate(() => window.__harness.requests.filter(request =>
     request.path.endsWith("/queue") && request.method === "POST").length);
   await client.page.locator("#tracks .track-button").nth(2).evaluate(element => element.click());
-  await expect(client.el("queue-status")).toContainText("(3 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(2);
   await waitForIdle(client);
   expect(await client.page.evaluate(() => window.__harness.requests.filter(request =>
     request.path.endsWith("/queue") && request.method === "POST").length)).toBe(before);

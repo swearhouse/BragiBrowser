@@ -155,7 +155,7 @@ test("invalid YouTube links are rejected before opening a tab", async ({client})
 test("the queue view toggle switches between the server queue and saved playlist", async ({client}) => {
   await signedIn(client);
   await client.playSelected();
-  await expect.poll(async () => client.el("queue-status").textContent()).toContain("(1 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(0);
   await expect(client.el("toggle-track-view")).toBeVisible();
   await expect(client.el("toggle-track-view")).toHaveText("Show playback queue");
   await client.el("toggle-track-view").click();
@@ -170,7 +170,7 @@ test("the queue view toggle switches between the server queue and saved playlist
 test("duplicate tracks are highlighted by occurrence after playback", async ({client}) => {
   await signedIn(client);
   await client.page.locator(".track-button").nth(2).click();
-  await expect.poll(async () => client.el("queue-status").textContent()).toContain("(3 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(2);
   await expect.poll(async () => client.page.locator(".track-button").nth(2).getAttribute("aria-current")).toBe("true");
   expect(await client.page.locator(".track-button").nth(0).getAttribute("aria-current")).toBeNull();
 });
@@ -178,7 +178,7 @@ test("duplicate tracks are highlighted by occurrence after playback", async ({cl
 test("search filters the playback queue view", async ({client}) => {
   await signedIn(client);
   await client.playSelected();
-  await expect.poll(async () => client.el("queue-status").textContent()).toContain("(1 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(0);
   await client.el("toggle-track-view").click();
   await search(client, "bad");
   await expect(visibleTracks(client)).toHaveCount(1);
@@ -547,7 +547,7 @@ test("queuing before playback explains that playback must start first", async ({
 test("queuing after playback inserts the song into the browser queue", async ({client}) => {
   await signedIn(client);
   await client.playSelected();
-  await expect.poll(async () => client.el("queue-status").textContent()).toContain("(1 of 3)");
+  await expect.poll(async () => (await client.state()).localPlayingIndex).toBe(0);
   await openMenu(client, 0);
   await menuAt(client, 0).locator(".queue-song").click();
   await client.waitForStatus("Queued “One” to play next in this browser.");

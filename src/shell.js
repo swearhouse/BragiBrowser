@@ -90,7 +90,6 @@ export function signOut(text = "Signed out. Cast playback was not stopped.") {
   $("library").hidden = true;
   $("signout").hidden = true;
   $("playlists").replaceChildren();
-  $("queue-status").textContent = "No playback started.";
   $("track-search").value = "";
   showTracks(null);
   setBusy(false);
