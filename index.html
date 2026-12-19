@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <title>Bragi Browser</title>
   <link rel="icon" type="image/png" href="bragi.png">
@@ -17,10 +17,10 @@
 <body>
   <header class="account-bar">
     <button id="toggle-sidebar" class="brand" type="button" aria-controls="playlist-sidebar" aria-expanded="true" aria-label="Bragi: Hide playlist sidebar" title="Hide playlist sidebar"><img class="brand-mark" src="bragi.png" alt=""><span>Bragi</span><span class="brand-subtitle">Browser</span></button>
-    <div class="cast"><span id="cast-status">Waiting for Cast…</span><button id="reconnect-cast" class="cast-reconnect" type="button" title="Refresh or reconnect the Cast receiver"><span class="material-symbols-outlined" aria-hidden="true">refresh</span><span>Reconnect</span></button><google-cast-launcher aria-label="Connect to Chromecast"></google-cast-launcher></div>
-    <button id="open-settings" class="button-with-icon" type="button"><span class="material-symbols-outlined" aria-hidden="true">settings</span><span>Settings</span></button>
-    <button id="open-diagnostics" class="button-with-icon" type="button"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span><span>Diagnostics</span></button>
-    <button id="signout" class="button-with-icon" type="button" hidden><span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Sign out</span></button>
+    <div class="cast"><span id="cast-status">Waiting for Cast…</span><button id="reconnect-cast" class="cast-reconnect" type="button" aria-label="Reconnect" title="Refresh or reconnect the Cast receiver"><span class="material-symbols-outlined" aria-hidden="true">refresh</span><span>Reconnect</span></button><google-cast-launcher aria-label="Connect to Chromecast"></google-cast-launcher></div>
+    <button id="open-settings" class="button-with-icon" type="button" aria-label="Settings"><span class="material-symbols-outlined" aria-hidden="true">settings</span><span>Settings</span></button>
+    <button id="open-diagnostics" class="button-with-icon" type="button" aria-label="Diagnostics"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span><span>Diagnostics</span></button>
+    <button id="signout" class="button-with-icon" type="button" aria-label="Sign out" hidden><span class="material-symbols-outlined" aria-hidden="true">logout</span><span>Sign out</span></button>
   </header>
   <main>
     <section class="login-card" id="login-panel">
@@ -61,7 +61,7 @@
       <label class="checkbox"><input type="checkbox" id="show-track-thumbs"><span>Show track thumbnails</span></label>
       <p class="hint">Display thumbnail images next to tracks in playlist rows.</p>
       <label class="setting-field">YouTube search instance
-        <input id="youtube-search-instance" type="url" autocomplete="off" spellcheck="false" placeholder="https://invidious.example">
+        <input id="youtube-search-instance" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://invidious.example">
       </label>
       <p class="hint">Used by track Replace search. Must be an HTTPS Invidious instance with CORS enabled for this client origin.</p>
     </section>
@@ -114,7 +114,7 @@
 
     <section id="library" class="app-shell" hidden>
       <aside id="playlist-sidebar" class="sidebar" aria-label="Playlist library">
-        <div class="sidebar-heading"><h2>Playlists</h2><div class="sidebar-actions"><button id="edit-playlist" class="button-with-icon" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">edit</span><span>Edit</span></button><button id="new-playlist" class="button-with-icon" type="button"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>New</span></button></div></div>
+        <div class="sidebar-heading"><h2>Playlists</h2><div class="sidebar-actions"><button id="edit-playlist" class="button-with-icon" type="button" aria-label="Edit" disabled><span class="material-symbols-outlined" aria-hidden="true">edit</span><span>Edit</span></button><button id="new-playlist" class="button-with-icon" type="button" aria-label="New"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>New</span></button></div></div>
         <div id="playlists" class="playlist-list"></div>
         <button id="play-selected" class="button-with-icon" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span><span>Play playlist</span></button>
         <button id="add-song" class="button-with-icon" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">add</span><span>Add song</span></button>
@@ -182,7 +182,7 @@
         <h2 id="song-dialog-title">Add song</h2>
         <p class="hint">Paste a YouTube video link. Its title will be fetched automatically.</p>
         <label for="song-url">YouTube video URL</label>
-        <input id="song-url" type="url" required autocomplete="off" placeholder="https://youtu.be/...">
+        <input id="song-url" type="url" inputmode="url" required autocomplete="off" placeholder="https://youtu.be/...">
         <p id="song-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button id="song-cancel" type="button">Cancel</button>
@@ -195,7 +195,7 @@
         <h2 id="edit-song-title">Edit song</h2>
         <p id="edit-song-name" class="hint"></p>
         <label for="edit-song-url">YouTube video URL</label>
-        <input id="edit-song-url" type="url" required autocomplete="off">
+        <input id="edit-song-url" type="url" inputmode="url" required autocomplete="off">
         <p id="edit-song-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button id="edit-song-delete" class="danger" type="button">Delete song</button>

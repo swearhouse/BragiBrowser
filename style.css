@@ -19,9 +19,11 @@
 }
 * { box-sizing: border-box; }
 body {
-  min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   background: radial-gradient(ellipse at 78% 0%, #18232a 0, #0b0e13 48rem);
   background: radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--accent) 20%, #0b0e13) 0, #0b0e13 48rem);
   font-size: 14px;
@@ -33,6 +35,7 @@ h2 { font-size: 16px; letter-spacing: -.02em; }
 button, input, select { font: inherit; }
 button {
   min-height: 40px;
+  touch-action: manipulation;
   padding: .6rem .9rem;
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -239,16 +242,97 @@ dialog::backdrop { background: #000a; }
 }
 @media (max-width: 820px) { .app-shell { grid-template-columns: 230px minmax(0, 1fr); gap: 18px; } main { padding: 18px; } }
 @media (max-width: 640px) {
-  .account-bar { flex-wrap: wrap; padding: 12px 14px 0; }
-  #cast-status, .cast-reconnect span:last-child { display: none; }
-  main { padding: 14px; }
-  .app-shell { grid-template-columns: 1fr; gap: 8px; }
-  .sidebar { padding: 16px; }
-  .playlist-list { max-height: 180px; }
-  .workspace { gap: 8px; }
-  .player-card, .queue-card { padding: 18px; border-radius: 15px; }
-  .album-placeholder { width: 88px; height: 66px; }
-  .login-card, .settings-card, .diagnostics-card { margin-top: 4vh; }
-  .diagnostics-card { padding: 18px; }
+  .account-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+    background: #0b0e13e6;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  button.brand { min-height: 44px; margin-right: auto; }
+  .brand-subtitle, #cast-status { display: none; }
+  .account-bar .button-with-icon span:last-child, .cast-reconnect span:last-child { display: none; }
+  .account-bar .button-with-icon, .cast-reconnect { min-width: 44px; min-height: 44px; padding: 0; }
+  .cast { gap: 6px; }
+  google-cast-launcher { width: 44px; height: 44px; flex: none; }
+  main { padding: 14px max(14px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  input:not([type=checkbox]):not([type=range]), select { font-size: 16px; }
+  input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+  .checkbox { min-height: 44px; }
+  .login-card, .settings-card, .diagnostics-card { margin-top: 3vh; padding: 20px; }
   .diagnostics-grid { grid-template-columns: 1fr; }
+  #login-button { width: 100%; min-height: 48px; }
+  .app-shell { grid-template-columns: 1fr; gap: 12px; }
+  .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 14px; }
+  .sidebar-heading, .playlist-list, .sidebar-note { grid-column: 1 / -1; }
+  .sidebar-heading { margin-bottom: 8px; }
+  .sidebar-heading h2 { margin-left: 0; }
+  .sidebar-heading button { min-width: 44px; min-height: 44px; padding: 0; }
+  #edit-playlist span:last-child, #new-playlist span:last-child { display: none; }
+  .playlist-list { display: flex; min-width: 0; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+  .playlist-button { width: auto; max-width: 70vw; flex: 0 0 auto; min-height: 44px; }
+  #play-selected { margin-top: 10px; }
+  #add-song { margin-top: 10px; }
+  #play-selected, #add-song { min-height: 48px; }
+  .sidebar-note { display: none; }
+  .workspace { gap: 12px; }
+  .player-card, .queue-card { min-width: 0; padding: 16px; border-radius: 15px; }
+  .now-playing { gap: 12px; }
+  .album-placeholder { width: 72px; height: 54px; }
+  .audio-player { grid-template-columns: minmax(0, 1fr); padding: 8px 12px; }
+  .transport-controls { justify-content: center; }
+  .seek-control { grid-column: 1; grid-row: auto; }
+  .seek-control input, .volume-control input { min-height: 44px; }
+  .seek-control input::-webkit-slider-runnable-track, .volume-control input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #ffffff33; }
+  .seek-control input::-webkit-slider-thumb, .volume-control input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: none; background: var(--accent); }
+  .seek-control input::-moz-range-track, .volume-control input::-moz-range-track { height: 6px; border-radius: 3px; background: #ffffff33; }
+  .seek-control input::-moz-range-thumb, .volume-control input::-moz-range-thumb { width: 20px; height: 20px; border: none; border-radius: 50%; background: var(--accent); }
+  .volume-control { justify-self: stretch; }
+  .volume-control input { flex: 1; width: auto; min-width: 0; }
+  .icon-button { width: 44px; min-width: 44px; min-height: 44px; }
+  .queue-heading { flex-wrap: wrap; }
+  #playlist-title { flex: 1 1 100%; white-space: normal; text-align: left; }
+  #playlist-display-name { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  #toggle-track-view { min-height: 44px; }
+  #track-search { min-height: 48px; }
+  #tracks { max-height: min(420px, 55dvh); }
+  .track-button { min-height: 48px; }
+  .track-button::before { width: 4ch; }
+  #tracks li { flex-wrap: wrap; }
+  .track-menu[open] { flex: 1 1 100%; }
+  .track-menu-actions { grid-template-columns: 1fr 1fr; padding: 4px 0 6px; }
+  .track-menu-actions button { width: 100%; min-height: 44px; }
+  .activity summary { display: flex; align-items: center; min-height: 44px; }
+  dialog { max-height: calc(100dvh - 24px); padding: 20px; overflow-y: auto; }
+  .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .dialog-actions .danger { grid-column: 1 / -1; margin-right: 0; }
+  .dialog-actions button { width: 100%; min-height: 48px; }
+  .dialog-actions button:only-child { grid-column: 1 / -1; }
+  .replace-result { flex-direction: column; }
+  .replace-result-actions { width: 100%; }
+  .replace-result-actions button { flex: 1; min-height: 44px; }
+}
+@media (pointer: coarse) {
+  button { min-height: 44px; }
+  .icon-button { width: 44px; min-width: 44px; min-height: 44px; }
+  button.brand, .cast-reconnect { min-height: 44px; }
+  .sidebar-heading button, .replace-result-actions button, .track-menu-actions button { min-height: 44px; }
+  input:not([type=checkbox]):not([type=range]), select { font-size: 16px; }
+  input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+  .checkbox { min-height: 44px; }
+  input[type=range] { min-height: 44px; }
+  google-cast-launcher { width: 44px; height: 44px; }
+}
+@media (max-width: 900px) {
+  .account-bar .button-with-icon span:last-child, .cast-reconnect span:last-child { display: none; }
+  .account-bar .button-with-icon, .cast-reconnect { min-width: 44px; min-height: 44px; padding: 0; }
+  button.brand { min-height: 44px; }
+  google-cast-launcher { width: 44px; height: 44px; flex: none; }
+}
+@media (max-width: 400px) {
+  .brand > span { display: none; }
 }
